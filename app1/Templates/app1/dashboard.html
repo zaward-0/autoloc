@@ -1,0 +1,132 @@
+{% extends 'app1/base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4">📊 Tableau de bord</h2>
+
+  <!-- Statistiques -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card text-center border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fs-1 fw-bold text-primary">{{ nb_voitures }}</div>
+          <div class="text-muted small">Voitures total</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fs-1 fw-bold text-success">{{ nb_disponibles }}</div>
+          <div class="text-muted small">Disponibles</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fs-1 fw-bold text-warning">{{ nb_en_attente }}</div>
+          <div class="text-muted small">En attente</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center border-0 shadow-sm">
+        <div class="card-body">
+          <div class="fs-1 fw-bold text-info">{{ nb_en_cours }}</div>
+          <div class="text-muted small">En cours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liens rapides -->
+  <div class="row g-2 mb-4">
+    <div class="col-auto">
+      <a href="{% url 'gestion_reservations' %}" class="btn btn-primary">
+        📋 Gérer les réservations
+      </a>
+    </div>
+    <div class="col-auto">
+      <a href="/admin/app1/voiture/" class="btn btn-outline-secondary">
+        🚗 Gérer les voitures
+      </a>
+    </div>
+    <div class="col-auto">
+      <a href="/admin/" class="btn btn-outline-dark">
+        ⚙️ Admin Django
+      </a>
+    </div>
+  </div>
+
+  <!-- Réservations récentes -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header fw-bold">🕐 Réservations récentes</div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Client</th>
+              <th>Voiture</th>
+              <th>Début</th>
+              <th>Fin</th>
+              <th>Total</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reservations_recentes %}
+            <tr>
+              <td>{{ r.id }}</td>
+              <td>{{ r.client.get_full_name|default:r.client.username }}</td>
+              <td>{{ r.voiture }}</td>
+              <td>{{ r.date_debut }}</td>
+              <td>{{ r.date_fin }}</td>
+              <td>{{ r.prix_total }} MAD</td>
+              <td>
+                {% if r.statut == 'en_attente' %}
+                  <span class="badge bg-warning text-dark">En attente</span>
+                {% elif r.statut == 'validee' %}
+                  <span class="badge bg-success">Validée</span>
+                {% elif r.statut == 'en_cours' %}
+                  <span class="badge bg-info">En cours</span>
+                {% elif r.statut == 'terminee' %}
+                  <span class="badge bg-secondary">Terminée</span>
+                {% elif r.statut == 'annulee' %}
+                  <span class="badge bg-danger">Annulée</span>
+                {% else %}
+                  <span class="badge bg-dark">{{ r.statut }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-3">Aucune réservation.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historique récent -->
+  <div class="card shadow-sm">
+    <div class="card-header fw-bold">📜 Historique récent</div>
+    <div class="card-body p-0">
+      <ul class="list-group list-group-flush">
+        {% for h in historique_recent %}
+        <li class="list-group-item small">
+          <span class="text-muted">{{ h.date_action|date:"d/m/Y H:i" }}</span>
+          — {{ h.description }}
+        </li>
+        {% empty %}
+        <li class="list-group-item text-center text-muted">Aucun historique.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

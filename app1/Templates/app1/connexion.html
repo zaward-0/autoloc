@@ -1,0 +1,64 @@
+{% extends 'app1/base.html' %}
+{% block title %}Connexion — AutoLoc{% endblock %}
+
+{% block extra_css %}
+.auth-wrap {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 420px;
+}
+.auth-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.8rem;
+  margin-bottom: 0.25rem;
+}
+.auth-logo span { color: var(--accent); }
+.auth-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 2rem; }
+.auth-divider { border-color: var(--border); margin: 1.5rem 0; }
+.auth-link { color: var(--accent); text-decoration: none; font-weight: 500; }
+.auth-link:hover { text-decoration: underline; }
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card glow">
+    <div class="text-center">
+      <div class="auth-logo">Auto<span>Loc</span></div>
+      <div class="auth-sub">Connectez-vous à votre espace</div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div style="color:var(--danger);font-size:0.8rem;margin-top:0.3rem;">{{ field.errors.0 }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary w-100 py-2 mt-1" style="font-size:0.95rem;">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+      </button>
+    </form>
+
+    <hr class="auth-divider">
+    <p class="text-center mb-0" style="font-size:0.85rem;color:var(--muted);">
+      Pas encore de compte ?
+      <a href="{% url 'inscription' %}" class="auth-link">S'inscrire</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

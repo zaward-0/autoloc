@@ -1,0 +1,110 @@
+{% extends 'app1/base.html' %}
+{% block title %}Réserver — {{ voiture }}{% endblock %}
+
+{% block extra_css %}
+.page-header { margin-bottom: 2rem; }
+.page-header h2 { font-family: 'Syne', sans-serif; font-weight: 700; }
+.voiture-info { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; display: flex; gap: 1.5rem; align-items: center; }
+.voiture-img-box { width: 140px; height: 100px; border-radius: 12px; background: var(--surface); overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.voiture-img-box img { width: 100%; height: 100%; object-fit: cover; }
+.form-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; }
+.prix-preview { background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2); border-radius: 12px; padding: 1rem 1.2rem; display: none; }
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <div class="page-header">
+      <a href="{% url 'catalogue' %}" style="color:var(--muted);text-decoration:none;font-size:0.85rem;">
+        <i class="bi bi-arrow-left me-1"></i>Retour au catalogue
+      </a>
+      <h2 class="mt-2">Réserver une voiture</h2>
+    </div>
+
+    <!-- Info voiture -->
+    <div class="voiture-info">
+      <div class="voiture-img-box">
+        {% if voiture.image %}
+          <img src="{{ voiture.image.url }}">
+        {% else %}
+          <i class="bi bi-car-front" style="font-size:2.5rem;color:var(--border)"></i>
+        {% endif %}
+      </div>
+      <div>
+        <h5 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:0.3rem;">
+          {{ voiture.marque }} {{ voiture.modele }}
+        </h5>
+        <div style="color:var(--muted);font-size:0.83rem;margin-bottom:0.5rem;">
+          <i class="bi bi-calendar3 me-1"></i>{{ voiture.annee }}
+          &nbsp;·&nbsp;
+          <i class="bi bi-card-text me-1"></i>{{ voiture.immatriculation }}
+          {% if voiture.categorie %}&nbsp;·&nbsp;<i class="bi bi-tag me-1"></i>{{ voiture.categorie }}{% endif %}
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.3rem;color:var(--accent);">
+          {{ voiture.prix_par_jour }} MAD <span style="font-size:0.75rem;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;">/jour</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="form-card">
+      <h6 style="font-family:'Syne',sans-serif;font-weight:600;margin-bottom:1.5rem;">
+        <i class="bi bi-calendar-range me-2" style="color:var(--accent)"></i>Choisir les dates
+      </h6>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="row">
+          <div class="col-6 mb-3">
+            <label class="form-label">Date de début</label>
+            <input type="date" name="date_debut" id="date_debut" class="form-control" required>
+          </div>
+          <div class="col-6 mb-3">
+            <label class="form-label">Date de fin</label>
+            <input type="date" name="date_fin" id="date_fin" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="prix-preview mb-3" id="prix-preview">
+          <div class="d-flex justify-content-between align-items-center">
+            <span style="color:var(--muted);font-size:0.88rem;"><i class="bi bi-calculator me-1"></i>Estimation</span>
+            <div style="text-align:right;">
+              <span id="nb-jours" style="color:var(--muted);font-size:0.82rem;"></span>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent);font-size:1.1rem;" id="prix-total"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2" style="font-size:0.95rem;">
+          <i class="bi bi-send me-2"></i>Confirmer la réservation
+        </button>
+        <a href="{% url 'catalogue' %}" class="btn btn-outline-secondary w-100 mt-2">
+          Annuler
+        </a>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const prix = {{ voiture.prix_par_jour }};
+const deb  = document.getElementById('date_debut');
+const fin  = document.getElementById('date_fin');
+const prev = document.getElementById('prix-preview');
+
+function calc() {
+  if (!deb.value || !fin.value) return;
+  const diff = Math.round((new Date(fin.value) - new Date(deb.value)) / 86400000);
+  if (diff <= 0) { prev.style.display = 'none'; return; }
+  document.getElementById('nb-jours').textContent  = diff + ' jour' + (diff > 1 ? 's' : '');
+  document.getElementById('prix-total').textContent = (diff * prix).toFixed(2) + ' MAD';
+  prev.style.display = 'block';
+}
+deb.addEventListener('change', calc);
+fin.addEventListener('change', calc);
+</script>
+{% endblock %}

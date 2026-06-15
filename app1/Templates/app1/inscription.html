@@ -1,0 +1,75 @@
+{% extends 'app1/base.html' %}
+{% block title %}Inscription — AutoLoc{% endblock %}
+
+{% block extra_css %}
+.auth-wrap { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 2rem 0; }
+.auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 2.5rem; width: 100%; max-width: 500px; }
+.auth-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.8rem; }
+.auth-logo span { color: var(--accent); }
+.auth-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 2rem; }
+.auth-divider { border-color: var(--border); margin: 1.5rem 0; }
+.auth-link { color: var(--accent); text-decoration: none; font-weight: 500; }
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card glow">
+    <div class="text-center">
+      <div class="auth-logo">Auto<span>Loc</span></div>
+      <div class="auth-sub">Créez votre compte gratuitement</div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-6 mb-3">
+          <label class="form-label">{{ form.first_name.label }}</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div style="color:var(--danger);font-size:0.78rem;">{{ form.first_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-6 mb-3">
+          <label class="form-label">{{ form.last_name.label }}</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div style="color:var(--danger);font-size:0.78rem;">{{ form.last_name.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ form.username.label }}</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div style="color:var(--danger);font-size:0.78rem;">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div style="color:var(--danger);font-size:0.78rem;">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ form.telephone.label }}</label>
+        {{ form.telephone }}
+      </div>
+      <div class="row">
+        <div class="col-6 mb-3">
+          <label class="form-label">{{ form.password1.label }}</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<div style="color:var(--danger);font-size:0.78rem;">{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-6 mb-3">
+          <label class="form-label">{{ form.password2.label }}</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<div style="color:var(--danger);font-size:0.78rem;">{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2 mt-1" style="font-size:0.95rem;">
+        <i class="bi bi-person-plus me-2"></i>Créer mon compte
+      </button>
+    </form>
+
+    <hr style="border-color:var(--border);margin:1.5rem 0;">
+    <p class="text-center mb-0" style="font-size:0.85rem;color:var(--muted);">
+      Déjà un compte ?
+      <a href="{% url 'connexion' %}" class="auth-link">Se connecter</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

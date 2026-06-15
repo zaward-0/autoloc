@@ -1,0 +1,34 @@
+{% extends 'app1/base.html' %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4">🔔 Notifications</h2>
+
+  {% if notifications %}
+    <div class="list-group">
+      {% for n in notifications %}
+      <div class="list-group-item list-group-item-action">
+        <div class="d-flex w-100 justify-content-between">
+          <h6 class="mb-1">
+            {% if n.type_notif == 'succes' %}✅
+            {% elif n.type_notif == 'alerte' %}⚠️
+            {% elif n.type_notif == 'erreur' %}❌
+            {% else %}ℹ️
+            {% endif %}
+            {{ n.titre }}
+          </h6>
+          <small class="text-muted">{{ n.created_at|date:"d/m/Y H:i" }}</small>
+        </div>
+        <p class="mb-0 small">{{ n.message }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center text-muted py-5">
+      <div class="fs-1">🔔</div>
+      <p>Aucune notification.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

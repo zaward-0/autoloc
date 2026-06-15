@@ -1,0 +1,56 @@
+{% extends 'app1/base.html' %}
+
+{% block title %}Mon Profil — AutoLoc{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card p-4">
+            <div class="text-center mb-4">
+                {% if request.user.profil.avatar %}
+                    <img src="{{ request.user.profil.avatar.url }}"
+                         class="rounded-circle mb-3"
+                         style="width:90px;height:90px;object-fit:cover">
+                {% else %}
+                    <i class="bi bi-person-circle text-secondary" style="font-size:4rem"></i>
+                {% endif %}
+                <h4 class="fw-bold">{{ request.user.get_full_name|default:request.user.username }}</h4>
+                <span class="badge bg-primary">{{ request.user.profil.get_role_display }}</span>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">{{ form.first_name.label }}</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">{{ form.last_name.label }}</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ form.email.label }}</label>
+                    {{ form.email }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ form.telephone.label }}</label>
+                    {{ form.telephone }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ form.adresse.label }}</label>
+                    {{ form.adresse }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ form.avatar.label }}</label>
+                    {{ form.avatar }}
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-save"></i> Enregistrer les modifications
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

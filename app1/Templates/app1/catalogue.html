@@ -1,0 +1,186 @@
+{% extends 'app1/base.html' %}
+{% block title %}Catalogue — AutoLoc{% endblock %}
+
+{% block extra_css %}
+.hero {
+  background: linear-gradient(135deg, rgba(108,99,255,0.08) 0%, rgba(255,101,132,0.05) 100%);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 3.5rem 2rem;
+  text-align: center;
+  margin-bottom: 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(108,99,255,0.15), transparent 70%);
+  border-radius: 50%;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: -40px;
+  width: 150px; height: 150px;
+  background: radial-gradient(circle, rgba(255,101,132,0.1), transparent 70%);
+  border-radius: 50%;
+}
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; margin-bottom: 0.5rem; }
+.hero p { color: var(--muted); font-size: 1rem; margin-bottom: 1.5rem; }
+.search-bar { max-width: 520px; margin: 0 auto; }
+.search-bar .form-control {
+  background: var(--surface);
+  border-right: none;
+  border-radius: 12px 0 0 12px !important;
+  padding: 0.75rem 1.2rem;
+  font-size: 0.95rem;
+}
+.search-bar .btn {
+  background: var(--accent);
+  border: none;
+  border-radius: 0 12px 12px 0 !important;
+  padding: 0.75rem 1.4rem;
+  color: #fff;
+}
+.filter-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 20px;
+  padding: 0.35rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.car-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; transition: all 0.25s; }
+.car-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 40px rgba(108,99,255,0.15); }
+.car-img {
+  height: 200px; object-fit: cover; width: 100%;
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+}
+.car-body { padding: 1.2rem; }
+.car-brand { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 0.25rem; }
+.car-meta { color: var(--muted); font-size: 0.8rem; margin-bottom: 0.75rem; }
+.car-price { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.2rem; color: var(--accent); }
+.car-price small { font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 0.78rem; color: var(--muted); }
+.btn-reserver {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.45rem 1rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.btn-reserver:hover { background: #7b74ff; color: #fff; transform: translateY(-1px); }
+.btn-login-hint {
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 0.45rem 1rem;
+  font-size: 0.83rem;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.btn-login-hint:hover { border-color: var(--accent); color: var(--accent); }
+.empty-state { text-align: center; padding: 5rem 0; color: var(--muted); }
+.empty-state i { font-size: 3.5rem; display: block; margin-bottom: 1rem; opacity: 0.4; }
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<div class="hero">
+  <h1>Trouvez votre <span style="color:var(--accent)">voiture</span> idéale</h1>
+  <p>Réservez en quelques clics · Disponible 24h/24</p>
+  <form method="get" class="search-bar d-flex">
+    <input type="text" name="q" class="form-control"
+           placeholder="Marque, modèle..."
+           value="{{ recherche|default:'' }}">
+    <button class="btn" type="submit"><i class="bi bi-search"></i></button>
+  </form>
+</div>
+
+<!-- FILTRES -->
+<div class="d-flex gap-2 flex-wrap mb-4">
+  <a href="{% url 'catalogue' %}"
+     class="filter-btn {% if not request.GET.categorie %}active{% endif %}">
+    <i class="bi bi-grid me-1"></i>Toutes
+  </a>
+  {% for cat in categories %}
+    <a href="?categorie={{ cat.id }}"
+       class="filter-btn {% if request.GET.categorie == cat.id|stringformat:'s' %}active{% endif %}">
+      {{ cat.nom }}
+    </a>
+  {% endfor %}
+</div>
+
+<!-- VOITURES -->
+{% if voitures %}
+  <div class="row g-4">
+    {% for voiture in voitures %}
+    <div class="col-md-4 col-sm-6">
+      <div class="car-card h-100">
+        {% if voiture.image %}
+          <img src="{{ voiture.image.url }}" class="car-img">
+        {% else %}
+          <div class="car-img">
+            <i class="bi bi-car-front" style="font-size:3.5rem;color:var(--border)"></i>
+          </div>
+        {% endif %}
+        <div class="car-body">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <div class="car-brand">{{ voiture.marque }} {{ voiture.modele }}</div>
+            <span class="badge bg-success">Dispo</span>
+          </div>
+          <div class="car-meta">
+            <i class="bi bi-calendar3 me-1"></i>{{ voiture.annee }}
+            {% if voiture.categorie %}&nbsp;·&nbsp;<i class="bi bi-tag me-1"></i>{{ voiture.categorie }}{% endif %}
+          </div>
+          {% if voiture.description %}
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.75rem;">{{ voiture.description|truncatechars:70 }}</p>
+          {% endif %}
+          <div class="d-flex justify-content-between align-items-center mt-auto pt-2" style="border-top:1px solid var(--border)">
+            <div>
+              <div class="car-price">{{ voiture.prix_par_jour }} MAD<small>/jour</small></div>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="{% url 'detail_voiture' voiture.pk %}" class="btn-login-hint">
+                <i class="bi bi-eye"></i>
+              </a>
+              {% if user.is_authenticated %}
+                <a href="{% url 'reserver' voiture.pk %}" class="btn-reserver">
+                  <i class="bi bi-calendar-plus me-1"></i>Réserver
+                </a>
+              {% else %}
+                <a href="{% url 'connexion' %}" class="btn-login-hint">
+                  Connexion
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <i class="bi bi-search"></i>
+    <p style="font-size:1.1rem;">Aucune voiture trouvée</p>
+    <a href="{% url 'catalogue' %}" class="btn btn-outline-primary mt-2">Voir tout</a>
+  </div>
+{% endif %}
+{% endblock %}

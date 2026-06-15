@@ -1,0 +1,163 @@
+{% extends 'app1/base.html' %}
+{% block title %}Gestion des réservations{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📋 Gestion des réservations</h2>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">← Dashboard</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Client</th>
+          <th>Voiture</th>
+          <th>Dates</th>
+          <th>Total</th>
+          <th>Statut</th>
+          <th>Paiement</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reservations %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>{{ r.client.get_full_name|default:r.client.username }}</td>
+          <td>{{ r.voiture.marque }} {{ r.voiture.modele }}</td>
+          <td class="small">{{ r.date_debut }} → {{ r.date_fin }}<br>
+            <span class="text-muted">{{ r.nb_jours }} jour(s)</span>
+          </td>
+          <td>{{ r.prix_total }} MAD</td>
+          <td>
+            {% if r.statut == 'en_attente' %}
+              <span class="badge bg-warning text-dark">En attente</span>
+            {% elif r.statut == 'validee' %}
+              <span class="badge bg-success">Validée</span>
+            {% elif r.statut == 'en_cours' %}
+              <span class="badge bg-info">En cours</span>
+            {% elif r.statut == 'terminee' %}
+              <span class="badge bg-secondary">Terminée</span>
+            {% elif r.statut == 'refusee' %}
+              <span class="badge bg-danger">Refusée</span>
+            {% elif r.statut == 'annulee' %}
+              <span class="badge bg-dark">Annulée</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.paiement %}
+              {% if r.paiement.statut == 'effectue' %}
+                <span class="badge bg-success">✓ Payé</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">En attente</span>
+              {% endif %}
+            {% else %}
+              <span class="text-muted small">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex flex-column gap-1">
+
+              <!-- Changer statut -->
+              {% if r.statut not in 'terminee,annulee,refusee' %}
+              <form method="post" action="{% url 'changer_statut_reservation' r.pk %}">
+                {% csrf_token %}
+                <div class="input-group input-group-sm">
+                  <select name="statut" class="form-select form-select-sm">
+                    {% if r.statut == 'en_attente' %}
+                      <option value="validee">✅ Valider</option>
+                      <option value="refusee">❌ Refuser</option>
+                    {% elif r.statut == 'validee' %}
+                      <option value="en_cours">▶️ Démarrer</option>
+                      <option value="annulee">🚫 Annuler</option>
+                    {% elif r.statut == 'en_cours' %}
+                      <option value="terminee">🏁 Terminer</option>
+                    {% endif %}
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">OK</button>
+                </div>
+              </form>
+              {% endif %}
+
+              <!-- Paiement -->
+              {% if r.statut in 'validee,en_cours,terminee' %}
+                {% if not r.paiement or r.paiement.statut != 'effectue' %}
+                <form method="post" action="{% url 'enregistrer_paiement' r.pk %}">
+                  {% csrf_token %}
+                  <div class="input-group input-group-sm">
+                    <select name="mode" class="form-select form-select-sm">
+                      <option value="especes">💵 Espèces</option>
+                      <option value="carte">💳 Carte</option>
+                      <option value="virement">🏦 Virement</option>
+                    </select>
+                    <button type="submit" class="btn btn-success btn-sm">Payer</button>
+                  </div>
+                </form>
+                {% endif %}
+              {% endif %}
+
+              <!-- Retour -->
+              {% if r.statut == 'en_cours' %}
+                {% if not r.retour %}
+                <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#retourModal{{ r.pk }}">
+                  🔙 Retour
+                </button>
+                {% endif %}
+              {% endif %}
+
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Aucune réservation.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modals Retour -->
+{% for r in reservations %}
+{% if r.statut == 'en_cours' and not r.retour %}
+<div class="modal fade" id="retourModal{{ r.pk }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Enregistrer le retour — Réservation #{{ r.pk }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'enregistrer_retour' r.pk %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">État du véhicule</label>
+            <select name="etat_retour" class="form-select">
+              <option value="bon">✅ Bon état</option>
+              <option value="deteriore">⚠️ Détérioré</option>
+              <option value="accident">🚨 Accidenté</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Pénalité (MAD)</label>
+            <input type="number" name="penalite" value="0" min="0" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Remarque</label>
+            <textarea name="remarque" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-warning">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endfor %}
+
+{% endblock %}

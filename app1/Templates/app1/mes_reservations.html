@@ -1,0 +1,73 @@
+{% extends 'app1/base.html' %}
+{% block title %}Mes Réservations — AutoLoc{% endblock %}
+
+{% block extra_css %}
+.page-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.6rem; margin-bottom: 1.5rem; }
+.res-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.3rem 1.5rem; transition: border-color 0.2s; }
+.res-card:hover { border-color: var(--accent); }
+.res-car-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+.res-dates { color: var(--muted); font-size: 0.82rem; margin: 0.3rem 0; }
+.res-price { color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; }
+.empty-state { text-align: center; padding: 5rem 0; color: var(--muted); }
+.empty-state i { font-size: 3.5rem; display: block; margin-bottom: 1rem; opacity: 0.3; }
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="page-title mb-0">Mes réservations</h2>
+  <a href="{% url 'catalogue' %}" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-plus me-1"></i>Nouvelle réservation
+  </a>
+</div>
+
+{% if reservations %}
+  <div class="d-flex flex-column gap-3">
+    {% for r in reservations %}
+    <div class="res-card">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+          <div class="res-car-name">{{ r.voiture.marque }} {{ r.voiture.modele }}</div>
+          <div class="res-dates">
+            <i class="bi bi-calendar3 me-1"></i>
+            {{ r.date_debut|date:"d M Y" }} → {{ r.date_fin|date:"d M Y" }}
+            &nbsp;·&nbsp; {{ r.nb_jours }} jour{{ r.nb_jours|pluralize }}
+          </div>
+          <div class="res-price">{{ r.prix_total }} MAD</div>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-2">
+          {% if r.statut == 'en_attente' %}
+            <span class="badge bg-warning">En attente</span>
+          {% elif r.statut == 'validee' %}
+            <span class="badge bg-success">Validée</span>
+          {% elif r.statut == 'en_cours' %}
+            <span class="badge bg-primary">En cours</span>
+          {% elif r.statut == 'terminee' %}
+            <span class="badge bg-secondary">Terminée</span>
+          {% elif r.statut == 'refusee' %}
+            <span class="badge bg-danger">Refusée</span>
+          {% elif r.statut == 'annulee' %}
+            <span class="badge bg-dark">Annulée</span>
+          {% endif %}
+
+          {% if r.statut == 'en_attente' or r.statut == 'validee' %}
+            <a href="{% url 'annuler_reservation' r.pk %}"
+               class="btn btn-outline-danger btn-sm"
+               onclick="return confirm('Annuler cette réservation ?')">
+              <i class="bi bi-x-circle me-1"></i>Annuler
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <i class="bi bi-calendar-x"></i>
+    <p>Aucune réservation pour le moment</p>
+    <a href="{% url 'catalogue' %}" class="btn btn-primary mt-2">
+      <i class="bi bi-car-front me-1"></i>Explorer le catalogue
+    </a>
+  </div>
+{% endif %}
+{% endblock %}
