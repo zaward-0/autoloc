@@ -28,7 +28,8 @@
           <td>{{ r.id }}</td>
           <td>{{ r.client.get_full_name|default:r.client.username }}</td>
           <td>{{ r.voiture.marque }} {{ r.voiture.modele }}</td>
-          <td class="small">{{ r.date_debut }} → {{ r.date_fin }}<br>
+          <td class="small">
+            {{ r.date_debut }} → {{ r.date_fin }}<br>
             <span class="text-muted">{{ r.nb_jours }} jour(s)</span>
           </td>
           <td>{{ r.prix_total }} MAD</td>
@@ -50,7 +51,8 @@
           <td>
             {% if r.paiement %}
               {% if r.paiement.statut == 'effectue' %}
-                <span class="badge bg-success">✓ Payé</span>
+                <span class="badge bg-success">✓ Payé</span><br>
+                <small class="text-muted">{{ r.paiement.get_mode_display }}</small>
               {% else %}
                 <span class="badge bg-warning text-dark">En attente</span>
               {% endif %}
@@ -62,7 +64,7 @@
             <div class="d-flex flex-column gap-1">
 
               <!-- Changer statut -->
-              {% if r.statut not in 'terminee,annulee,refusee' %}
+              {% if r.statut != 'terminee' and r.statut != 'annulee' and r.statut != 'refusee' %}
               <form method="post" action="{% url 'changer_statut_reservation' r.pk %}">
                 {% csrf_token %}
                 <div class="input-group input-group-sm">
@@ -83,7 +85,7 @@
               {% endif %}
 
               <!-- Paiement -->
-              {% if r.statut in 'validee,en_cours,terminee' %}
+              {% if r.statut == 'validee' or r.statut == 'en_cours' or r.statut == 'terminee' %}
                 {% if not r.paiement or r.paiement.statut != 'effectue' %}
                 <form method="post" action="{% url 'enregistrer_paiement' r.pk %}">
                   {% csrf_token %}
@@ -92,6 +94,7 @@
                       <option value="especes">💵 Espèces</option>
                       <option value="carte">💳 Carte</option>
                       <option value="virement">🏦 Virement</option>
+                      <option value="cheque">📝 Chèque</option>
                     </select>
                     <button type="submit" class="btn btn-success btn-sm">Payer</button>
                   </div>
@@ -112,7 +115,9 @@
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="8" class="text-center text-muted py-4">Aucune réservation.</td></tr>
+        <tr>
+          <td colspan="8" class="text-center text-muted py-4">Aucune réservation.</td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
@@ -126,14 +131,14 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Enregistrer le retour — Réservation #{{ r.pk }}</h5>
+        <h5 class="modal-title">🔙 Retour — Réservation #{{ r.pk }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <form method="post" action="{% url 'enregistrer_retour' r.pk %}">
         {% csrf_token %}
         <div class="modal-body">
           <div class="mb-3">
-            <label class="form-label">État du véhicule</label>
+            <label class="form-label fw-semibold">État du véhicule</label>
             <select name="etat_retour" class="form-select">
               <option value="bon">✅ Bon état</option>
               <option value="deteriore">⚠️ Détérioré</option>
@@ -141,17 +146,17 @@
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Pénalité (MAD)</label>
+            <label class="form-label fw-semibold">Pénalité (MAD)</label>
             <input type="number" name="penalite" value="0" min="0" class="form-control">
           </div>
           <div class="mb-3">
-            <label class="form-label">Remarque</label>
+            <label class="form-label fw-semibold">Remarque</label>
             <textarea name="remarque" class="form-control" rows="2"></textarea>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-          <button type="submit" class="btn btn-warning">Enregistrer</button>
+          <button type="submit" class="btn btn-warning">Enregistrer le retour</button>
         </div>
       </form>
     </div>

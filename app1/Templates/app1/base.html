@@ -366,3 +366,25 @@
 {% block extra_js %}{% endblock %}
 </body>
 </html>
+
+<li class="nav-item">
+    <a class="nav-link position-relative" href="{% url 'notifications' %}">
+        <i class="fas fa-bell"></i> Notifications
+        {% if unread_notifs_count > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                {{ unread_notifs_count }}
+                <span class="visually-hidden">messages non lus</span>
+            </span>
+        {% endif %}
+    </a>
+</li>
+<a href="{% url 'notifications' %}" class="nav-link position-relative">
+  <i class="bi bi-bell"></i>
+  {% if nb_notifs_non_lues > 0 %}
+    <span id="notif-badge-navbar" class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill">
+      {{ nb_notifs_non_lues }}
+    </span>
+  {% else %}
+    <span id="notif-badge-navbar" class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill d-none"></span>
+  {% endif %}
+</a>

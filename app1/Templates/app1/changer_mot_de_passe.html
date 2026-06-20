@@ -1,0 +1,45 @@
+{% extends 'app1/base.html' %}
+{% block title %}Changer le mot de passe{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h4 class="mb-4 text-center">🔒 Changer le mot de passe</h4>
+
+          {% if messages %}
+            {% for msg in messages %}
+              <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Mot de passe actuel</label>
+              <input type="password" name="ancien_mdp" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nouveau mot de passe</label>
+              <input type="password" name="nouveau_mdp1" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Confirmer le nouveau mot de passe</label>
+              <input type="password" name="nouveau_mdp2" class="form-control" required>
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">Changer le mot de passe</button>
+            </div>
+          </form>
+
+          <div class="text-center mt-3">
+            <a href="{% url 'profil' %}" class="small text-muted">← Retour au profil</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
